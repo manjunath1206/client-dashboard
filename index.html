@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel — LDRGeo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        body: ['DM Sans', 'sans-serif'],
+      },
+      colors: {
+        brand: {
+          green:  '#16a34a',
+          green2: '#22c55e',
+          red:    '#dc2626',
+          red2:   '#ef4444',
+          dark:   '#0b1120',
+          card:   '#131d30',
+          card2:  '#1a2540',
+          border: 'rgba(255,255,255,0.08)',
+        }
+      },
+      animation: {
+        'fade-up':   'fadeUp .35s ease both',
+        'fade-in':   'fadeIn .25s ease both',
+        'pulse-dot': 'pulseDot 2s infinite',
+        'slide-in':  'slideIn .3s ease both',
+      },
+      keyframes: {
+        fadeUp:   { from:{ opacity:0, transform:'translateY(16px)' }, to:{ opacity:1, transform:'translateY(0)' } },
+        fadeIn:   { from:{ opacity:0 }, to:{ opacity:1 } },
+        pulseDot: { '0%,100%':{ opacity:1 }, '50%':{ opacity:.3 } },
+        slideIn:  { from:{ opacity:0, transform:'translateX(-12px)' }, to:{ opacity:1, transform:'translateX(0)' } },
+      }
+    }
+  }
+}
+</script>
+<style>
+  body { font-family: 'DM Sans', sans-serif; }
+  h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #131d30; }
+  ::-webkit-scrollbar-thumb { background: #1f3050; border-radius: 3px; }
+  .sidebar-link { transition: all .18s ease; }
+  .sidebar-link:hover { background: rgba(34,197,94,.08); color: #22c55e; }
+  .sidebar-link.active { background: rgba(34,197,94,.12); color: #22c55e; border-right: 3px solid #22c55e; }
+  .card-hover { transition: transform .2s ease, box-shadow .2s ease; }
+  .card-hover:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; }
+  .bg-mesh {
+    background:
+      radial-gradient(ellipse 60% 50% at 5% 0%,  rgba(22,163,74,.10), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 95% 95%, rgba(220,38,38,.08), transparent 50%);
+  }
+  .modal-bg { backdrop-filter: blur(8px); background: rgba(0,0,0,.65); }
+  .input-field {
+    background: #1a2540; border: 1.5px solid rgba(255,255,255,.08);
+    color: #f1f5f9; border-radius: 8px; padding: 10px 13px;
+    font-size: .87rem; width: 100%; transition: border-color .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .input-field:focus { outline: none; border-color: #16a34a; }
+  .input-field::placeholder { color: #4b6280; }
+  select.input-field option { background: #131d30; }
+  .table-row { transition: background .15s; }
+  .table-row:hover { background: rgba(255,255,255,.03); }
+  .toast-enter { animation: fadeUp .3s ease; }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .shimmer {
+    background: linear-gradient(90deg, #1a2540 25%, #243050 50%, #1a2540 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body class="bg-brand-dark text-slate-100 min-h-screen overflow-x-hidden bg-mesh">
+
+<!-- ═══════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════ -->
+<div id="loginPage" class="min-h-screen flex items-center justify-center px-4 py-8">
+  <div class="w-full max-w-sm animate-fade-up">
+
+    <!-- Card -->
+    <div class="bg-brand-card border border-white/8 rounded-2xl p-9 shadow-2xl">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-green to-brand-red flex items-center justify-center font-display font-bold text-lg text-white flex-shrink-0">L</div>
+        <div>
+          <div class="font-display font-bold text-base leading-tight">LDRGeo</div>
+          <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">Admin Panel</div>
+        </div>
+      </div>
+
+      <h1 class="font-display font-bold text-2xl mb-1">Admin Login</h1>
+      <p class="text-slate-500 text-sm mb-7">Internal access only. LDR Survey Pvt Ltd.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Username</label>
+          <input id="adminUser" type="text" class="input-field" placeholder="admin" value="admin">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Password</label>
+          <input id="adminPass" type="password" class="input-field" placeholder="••••••••" value="admin123">
+        </div>
+      </div>
+
+      <button onclick="doAdminLogin()" class="mt-6 w-full h-12 bg-gradient-to-r from-brand-green to-green-700 text-white font-bold text-sm uppercase tracking-widest rounded-xl hover:opacity-90 active:scale-[.98] transition-all">
+        Sign In to Admin
+      </button>
+
+      <div class="mt-5 p-3 bg-brand-green/5 border border-brand-green/20 border-dashed rounded-xl text-[12px] text-slate-500 leading-relaxed">
+        <span class="text-brand-green2 font-bold">Demo:</span> Username: <b class="text-slate-300">admin</b> &nbsp;·&nbsp; Password: <b class="text-slate-300">admin123</b>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ADMIN DASHBOARD
+═══════════════════════════════════════ -->
+<div id="adminPage" class="hidden min-h-screen flex">
+
+  <!-- ── SIDEBAR ── -->
+  <aside id="sidebar" class="fixed top-0 left-0 h-full w-60 bg-brand-card border-r border-white/8 z-50 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+
+    <!-- Sidebar Logo -->
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-white/8">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-green to-brand-red flex items-center justify-center font-display font-bold text-sm text-white flex-shrink-0">L</div>
+      <div>
+        <div class="font-display font-bold text-sm">LDRGeo</div>
+        <div class="text-[9px] text-slate-500 uppercase tracking-widest">Admin Panel</div>
+      </div>
+      <!-- Close (mobile) -->
+      <button onclick="toggleSidebar()" class="ml-auto lg:hidden text-slate-500 hover:text-white text-lg">✕</button>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 overflow-y-auto py-4 px-3">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-600 px-3 mb-2">Main</div>
+      <a class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 cursor-pointer" onclick="navTo('dashboard',this)">
+        <span class="text-base">📊</span> Dashboard
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('clients',this)">
+        <span class="text-base">👥</span> Clients
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('projects',this)">
+        <span class="text-base">📁</span> Projects
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('photos',this)">
+        <span class="text-base">📸</span> Site Photos
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('documents',this)">
+        <span class="text-base">📄</span> Documents
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('billing',this)">
+        <span class="text-base">🧾</span> Billing
+      </a>
+
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-600 px-3 mb-2 mt-5">Settings</div>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('staff',this)">
+        <span class="text-base">🧑‍💼</span> Staff
+      </a>
+      <a class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-1 text-slate-400 cursor-pointer" onclick="navTo('settings',this)">
+        <span class="text-base">⚙️</span> Settings
+      </a>
+    </nav>
+
+    <!-- Admin profile -->
+    <div class="border-t border-white/8 px-4 py-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-green to-brand-red flex items-center justify-center text-xs font-bold text-white flex-shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold truncate">Admin</div>
+          <div class="text-[10px] text-slate-500 truncate">admin@ldrgeo.com</div>
+        </div>
+        <button onclick="doLogout()" title="Logout" class="ml-auto text-slate-500 hover:text-red-400 text-base transition-colors">⏻</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div id="sideOverlay" class="hidden fixed inset-0 bg-black/60 z-40 lg:hidden" onclick="toggleSidebar()"></div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="flex-1 lg:ml-60 min-h-screen flex flex-col">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-30 bg-brand-dark/95 backdrop-blur-md border-b border-white/8 h-14 flex items-center px-4 gap-3">
+      <!-- Hamburger (mobile) -->
+      <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white text-xl mr-1">☰</button>
+
+      <div id="pageTitle" class="font-display font-bold text-base flex-1">Dashboard</div>
+
+      <div class="flex items-center gap-2">
+        <!-- Search -->
+        <div class="hidden sm:flex items-center gap-2 bg-brand-card2 border border-white/8 rounded-lg px-3 h-8 text-sm text-slate-400">
+          <span class="text-xs">🔍</span>
+          <input type="text" placeholder="Search…" class="bg-transparent outline-none text-slate-300 placeholder-slate-600 w-36 text-sm">
+        </div>
+        <!-- Notifications -->
+        <button class="relative w-8 h-8 rounded-lg bg-brand-card2 border border-white/8 flex items-center justify-center text-sm hover:border-white/20 transition-colors">
+          🔔
+          <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[9px] font-bold text-white flex items-center justify-center">3</span>
+        </button>
+        <!-- Add project shortcut -->
+        <button onclick="openModal('addProject')" class="hidden sm:flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-3 h-8 rounded-lg transition-colors">
+          <span>+</span> New Project
+        </button>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="flex-1 p-4 md:p-6 overflow-x-hidden">
+
+      <!-- ══ DASHBOARD ══ -->
+      <section id="sec-dashboard" class="section animate-fade-up">
+
+        <!-- Stats row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="card-hover bg-brand-card border border-white/8 rounded-2xl p-5 border-t-[3px] border-t-brand-green">
+            <div class="text-2xl mb-2">👥</div>
+            <div class="font-display font-bold text-3xl">24</div>
+            <div class="text-slate-500 text-xs uppercase tracking-wider mt-1">Total Clients</div>
+            <div class="text-brand-green2 text-xs mt-2 font-semibold">↑ 3 this month</div>
+          </div>
+          <div class="card-hover bg-brand-card border border-white/8 rounded-2xl p-5 border-t-[3px] border-t-blue-500">
+            <div class="text-2xl mb-2">📁</div>
+            <div class="font-display font-bold text-3xl">18</div>
+            <div class="text-slate-500 text-xs uppercase tracking-wider mt-1">Active Projects</div>
+            <div class="text-blue-400 text-xs mt-2 font-semibold">↑ 5 this month</div>
+          </div>
+          <div class="card-hover bg-brand-card border border-white/8 rounded-2xl p-5 border-t-[3px] border-t-amber-500">
+            <div class="text-2xl mb-2">🧾</div>
+            <div class="font-display font-bold text-3xl">₹4.8L</div>
+            <div class="text-slate-500 text-xs uppercase tracking-wider mt-1">Revenue (Mar)</div>
+            <div class="text-amber-400 text-xs mt-2 font-semibold">↑ 12% vs last month</div>
+          </div>
+          <div class="card-hover bg-brand-card border border-white/8 rounded-2xl p-5 border-t-[3px] border-t-red-500">
+            <div class="text-2xl mb-2">⚠️</div>
+            <div class="font-display font-bold text-3xl">6</div>
+            <div class="text-slate-500 text-xs uppercase tracking-wider mt-1">Pending Bills</div>
+            <div class="text-red-400 text-xs mt-2 font-semibold">₹72,000 overdue</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+
+          <!-- Recent Projects -->
+          <div class="xl:col-span-2 bg-brand-card border border-white/8 rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/8">
+              <h3 class="font-display font-bold text-sm">Recent Projects</h3>
+              <button onclick="navTo('projects',null)" class="text-xs text-brand-green2 font-semibold hover:underline">View All →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b border-white/5">
+                    <th class="text-left px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Project</th>
+                    <th class="text-left px-3 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Client</th>
+                    <th class="text-left px-3 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell">Type</th>
+                    <th class="text-left px-3 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</th>
+                    <th class="text-left px-3 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:table-cell">Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="dashProjectTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Feed -->
+          <div class="bg-brand-card border border-white/8 rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/8">
+              <h3 class="font-display font-bold text-sm">Activity Feed</h3>
+              <span class="text-[10px] text-slate-500">Today</span>
+            </div>
+            <div class="divide-y divide-white/5 overflow-y-auto max-h-80" id="actFeed"></div>
+          </div>
+        </div>
+
+        <!-- Revenue bar chart (CSS-only) -->
+        <div class="mt-5 bg-brand-card border border-white/8 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-display font-bold text-sm">Monthly Revenue — 2025</h3>
+            <span class="text-xs text-slate-500 bg-brand-card2 px-3 py-1 rounded-full">₹ INR</span>
+          </div>
+          <div class="flex items-end gap-3 h-32" id="revenueChart"></div>
+          <div class="flex gap-3 mt-2" id="revenueLabels"></div>
+        </div>
+
+      </section>
+
+      <!-- ══ CLIENTS ══ -->
+      <section id="sec-clients" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Clients</h2>
+          <button onclick="openModal('addClient')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">+ Add Client</button>
+        </div>
+
+        <!-- Filter / search -->
+        <div class="flex flex-wrap gap-3 mb-5">
+          <input type="text" placeholder="🔍  Search clients…" class="input-field !w-auto flex-1 min-w-[180px]" oninput="filterClients(this.value)">
+          <select class="input-field !w-auto" onchange="filterClientsStatus(this.value)">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+
+        <div class="bg-brand-card border border-white/8 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-white/8">
+                  <th class="text-left px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Client</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden sm:table-cell">Mobile</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell">Project ID</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:table-cell">Joined</th>
+                  <th class="text-right px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clientTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PROJECTS ══ -->
+      <section id="sec-projects" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Projects</h2>
+          <button onclick="openModal('addProject')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">+ New Project</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="projectCards"></div>
+      </section>
+
+      <!-- ══ PHOTOS ══ -->
+      <section id="sec-photos" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Site Photos</h2>
+          <button onclick="openModal('uploadPhoto')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">↑ Upload Photos</button>
+        </div>
+
+        <!-- Project filter -->
+        <div class="flex flex-wrap gap-2 mb-5" id="photoProjectFilter"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3" id="adminPhotoGrid"></div>
+      </section>
+
+      <!-- ══ DOCUMENTS ══ -->
+      <section id="sec-documents" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Documents</h2>
+          <button onclick="openModal('uploadDoc')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">↑ Upload Document</button>
+        </div>
+
+        <div class="bg-brand-card border border-white/8 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-white/8">
+                  <th class="text-left px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">File Name</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden sm:table-cell">Project</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell">Type</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell">Size</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:table-cell">Uploaded</th>
+                  <th class="text-right px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="docTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ BILLING ══ -->
+      <section id="sec-billing" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Billing</h2>
+          <button onclick="openModal('addInvoice')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">+ New Invoice</button>
+        </div>
+
+        <!-- Summary cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-brand-card border border-white/8 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase tracking-wider mb-1">Total Billed (Mar)</div>
+            <div class="font-display font-bold text-2xl">₹4,80,000</div>
+          </div>
+          <div class="bg-brand-card border border-green-500/20 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase tracking-wider mb-1">Collected</div>
+            <div class="font-display font-bold text-2xl text-brand-green2">₹4,08,000</div>
+          </div>
+          <div class="bg-brand-card border border-amber-500/20 rounded-xl p-4">
+            <div class="text-xs text-slate-500 uppercase tracking-wider mb-1">Outstanding</div>
+            <div class="font-display font-bold text-2xl text-amber-400">₹72,000</div>
+          </div>
+        </div>
+
+        <div class="bg-brand-card border border-white/8 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-white/8">
+                  <th class="text-left px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Invoice</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Client</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell">Description</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Amount</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</th>
+                  <th class="text-left px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:table-cell">Due Date</th>
+                  <th class="text-right px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ STAFF ══ -->
+      <section id="sec-staff" class="section hidden animate-fade-up">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display font-bold text-xl">Staff Members</h2>
+          <button onclick="openModal('addStaff')" class="flex items-center gap-1.5 bg-brand-green hover:bg-green-700 text-white text-xs font-bold px-4 h-9 rounded-xl transition-colors">+ Add Staff</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="staffGrid"></div>
+      </section>
+
+      <!-- ══ SETTINGS ══ -->
+      <section id="sec-settings" class="section hidden animate-fade-up">
+        <h2 class="font-display font-bold text-xl mb-6">Settings</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 max-w-3xl">
+          <div class="bg-brand-card border border-white/8 rounded-2xl p-5">
+            <h3 class="font-display font-bold text-sm mb-4">Company Info</h3>
+            <div class="space-y-3">
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Company Name</label><input class="input-field" value="LDR Survey Pvt Ltd"></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Email</label><input class="input-field" value="info@ldrgeo.com"></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Phone</label><input class="input-field" value="+91 98402 81288"></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Address</label><input class="input-field" value="Chennai, Tamil Nadu 600096"></div>
+              <button onclick="showToast('Settings saved ✓')" class="w-full h-10 bg-brand-green hover:bg-green-700 text-white text-xs font-bold rounded-lg mt-1 transition-colors">Save Changes</button>
+            </div>
+          </div>
+          <div class="bg-brand-card border border-white/8 rounded-2xl p-5">
+            <h3 class="font-display font-bold text-sm mb-4">Change Password</h3>
+            <div class="space-y-3">
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Current Password</label><input type="password" class="input-field" placeholder="••••••••"></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">New Password</label><input type="password" class="input-field" placeholder="••••••••"></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Confirm Password</label><input type="password" class="input-field" placeholder="••••••••"></div>
+              <button onclick="showToast('Password updated ✓')" class="w-full h-10 bg-brand-green hover:bg-green-700 text-white text-xs font-bold rounded-lg mt-1 transition-colors">Update Password</button>
+            </div>
+          </div>
+          <div class="bg-brand-card border border-white/8 rounded-2xl p-5">
+            <h3 class="font-display font-bold text-sm mb-4">Notifications</h3>
+            <div class="space-y-3">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-sm font-medium">New project alerts</span>
+                <div class="relative"><input type="checkbox" class="sr-only peer" checked><div class="w-10 h-5 bg-brand-card2 peer-checked:bg-brand-green rounded-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div></div>
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-sm font-medium">Payment received</span>
+                <div class="relative"><input type="checkbox" class="sr-only peer" checked><div class="w-10 h-5 bg-brand-card2 peer-checked:bg-brand-green rounded-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div></div>
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-sm font-medium">Overdue invoice reminders</span>
+                <div class="relative"><input type="checkbox" class="sr-only peer"><div class="w-10 h-5 bg-brand-card2 peer-checked:bg-brand-green rounded-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /admin layout -->
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+<div id="modalBg" class="hidden fixed inset-0 modal-bg z-[100] flex items-center justify-center p-4" onclick="closeModal(event)">
+  <div id="modalBox" class="bg-brand-card border border-white/10 rounded-2xl w-full max-w-md shadow-2xl animate-fade-up" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-white/8">
+      <h3 class="font-display font-bold text-base" id="modalTitle">Modal</h3>
+      <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-brand-card2 text-slate-400 hover:text-white text-sm flex items-center justify-center transition-colors">✕</button>
+    </div>
+    <div class="p-6" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Client detail panel -->
+<div id="clientPanel" class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-brand-card border-l border-white/8 z-[90] shadow-2xl overflow-y-auto animate-slide-in">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-white/8 sticky top-0 bg-brand-card z-10">
+    <h3 class="font-display font-bold text-base">Client Details</h3>
+    <button onclick="closePanel()" class="w-7 h-7 rounded-full bg-brand-card2 text-slate-400 hover:text-white text-sm flex items-center justify-center">✕</button>
+  </div>
+  <div class="p-6" id="clientPanelBody"></div>
+</div>
+<div id="panelOverlay" class="hidden fixed inset-0 bg-black/30 z-[80]" onclick="closePanel()"></div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-16 transition-all duration-300 bg-brand-card2 border border-brand-green/30 text-brand-green2 px-5 py-2.5 rounded-full text-sm font-bold shadow-xl z-[200] whitespace-nowrap pointer-events-none">
+  ✓ Action completed
+</div>
+
+<!-- ═══════════════════════════════════════
+     DATA & SCRIPTS
+═══════════════════════════════════════ -->
+<script>
+/* ─── DATA ─── */
+var clients = [
+  {id:'C001', name:'Rajesh Kumar',    phone:'9876543210', email:'rajesh@gmail.com',   project:'LDR-2024-0847', type:'360° Scan + BIM',    status:'active',    joined:'12 Feb 2025', location:'Anna Nagar, Chennai'},
+  {id:'C002', name:'Priya Suresh',    phone:'9841234567', email:'priya@company.in',   project:'LDR-2024-0848', type:'Drone Survey 2D',    status:'active',    joined:'18 Feb 2025', location:'T.Nagar, Chennai'},
+  {id:'C003', name:'Arjun Mehta',     phone:'9900112233', email:'arjun.m@corp.com',   project:'LDR-2024-0849', type:'Virtual Tour',       status:'completed', joined:'01 Jan 2025', location:'Velachery, Chennai'},
+  {id:'C004', name:'Lakshmi Devi',    phone:'9988776655', email:'lakshmi@firm.co',    project:'LDR-2024-0850', type:'3D As-Built Drawing', status:'pending',   joined:'25 Feb 2025', location:'OMR, Chennai'},
+  {id:'C005', name:'Karthik Rajan',   phone:'9445566778', email:'karthik@biz.net',    project:'LDR-2024-0851', type:'Drone Survey 3D',    status:'active',    joined:'02 Mar 2025', location:'Porur, Chennai'},
+  {id:'C006', name:'Deepa Nair',      phone:'9123456789', email:'deepa.n@works.in',   project:'LDR-2024-0852', type:'GIS Mapping',        status:'active',    joined:'05 Mar 2025', location:'Guindy, Chennai'},
+];
+
+var projects = [
+  {id:'LDR-2024-0847', client:'Rajesh Kumar',  type:'360° Scan + BIM',    location:'Anna Nagar',  status:'in-progress', progress:68, start:'12 Feb', delivery:'28 Mar', assigned:'Dinesh MR'},
+  {id:'LDR-2024-0848', client:'Priya Suresh',  type:'Drone Survey 2D',    location:'T.Nagar',     status:'in-progress', progress:45, start:'18 Feb', delivery:'05 Apr', assigned:'Gangeyan R'},
+  {id:'LDR-2024-0849', client:'Arjun Mehta',   type:'Virtual Tour',       location:'Velachery',   status:'completed',   progress:100,start:'01 Jan', delivery:'25 Jan', assigned:'Dinesh MR'},
+  {id:'LDR-2024-0850', client:'Lakshmi Devi',  type:'3D As-Built',        location:'OMR',         status:'pending',     progress:5,  start:'25 Feb', delivery:'15 Apr', assigned:'Unassigned'},
+  {id:'LDR-2024-0851', client:'Karthik Rajan', type:'Drone Survey 3D',    location:'Porur',       status:'in-progress', progress:30, start:'02 Mar', delivery:'20 Apr', assigned:'Gangeyan R'},
+  {id:'LDR-2024-0852', client:'Deepa Nair',    type:'GIS Mapping',        location:'Guindy',      status:'pending',     progress:0,  start:'05 Mar', delivery:'30 Apr', assigned:'Unassigned'},
+];
+
+var invoices = [
+  {id:'INV-001', client:'Rajesh Kumar',  desc:'Site Scanning',           amt:18000, status:'paid',    due:'20 Feb 2025'},
+  {id:'INV-002', client:'Rajesh Kumar',  desc:'Point Cloud + BIM',        amt:18000, status:'paid',    due:'01 Mar 2025'},
+  {id:'INV-003', client:'Rajesh Kumar',  desc:'Final Report',             amt:12000, status:'pending', due:'15 Mar 2025'},
+  {id:'INV-004', client:'Priya Suresh',  desc:'Drone Survey — Advance',   amt:15000, status:'paid',    due:'25 Feb 2025'},
+  {id:'INV-005', client:'Priya Suresh',  desc:'Drone Survey — Final',     amt:15000, status:'pending', due:'20 Mar 2025'},
+  {id:'INV-006', client:'Arjun Mehta',   desc:'Virtual Tour Complete',    amt:22000, status:'paid',    due:'30 Jan 2025'},
+  {id:'INV-007', client:'Lakshmi Devi',  desc:'Mobilisation Advance',     amt:10000, status:'overdue', due:'05 Mar 2025'},
+  {id:'INV-008', client:'Karthik Rajan', desc:'Drone Survey — Advance',   amt:12000, status:'pending', due:'25 Mar 2025'},
+];
+
+var admDocs = [
+  {name:'Survey Report — Rajesh Kumar.pdf', project:'LDR-2024-0847', type:'PDF', size:'4.2 MB', date:'20 Feb'},
+  {name:'As-Built Drawing GF.dwg',           project:'LDR-2024-0847', type:'DWG', size:'12.8 MB',date:'22 Feb'},
+  {name:'Drone Orthophoto — Priya.jpg',       project:'LDR-2024-0848', type:'JPG', size:'22 MB',  date:'01 Mar'},
+  {name:'BIM Revit Model.zip',               project:'LDR-2024-0847', type:'ZIP', size:'340 MB', date:'24 Feb'},
+  {name:'Virtual Tour — Arjun.mp4',          project:'LDR-2024-0849', type:'MP4', size:'1.2 GB', date:'20 Jan'},
+  {name:'GIS Data Export.shp',               project:'LDR-2024-0852', type:'SHP', size:'88 MB',  date:'06 Mar'},
+];
+
+var staff = [
+  {name:'Dinesh M.R',   role:'CEO / Lead Surveyor',    dept:'Management', phone:'9840281288', status:'active'},
+  {name:'Gangeyan R',   role:'Managing Director',      dept:'Management', phone:'9841234567', status:'active'},
+  {name:'Sangeetha D',  role:'Chairman',               dept:'Management', phone:'9900112233', status:'active'},
+  {name:'Arasu K',      role:'Survey Technician',      dept:'Field',      phone:'9445566778', status:'active'},
+  {name:'Pradeep S',    role:'3D Modeller',            dept:'Processing', phone:'9123456789', status:'active'},
+  {name:'Nithya R',     role:'GIS Analyst',            dept:'Processing', phone:'9988776655', status:'on-leave'},
+];
+
+var activities = [
+  {ico:'📸', col:'green', txt:'24 photos uploaded for LDR-2024-0847',      time:'10:32 AM'},
+  {ico:'🧾', col:'amber', txt:'INV-003 sent to Rajesh Kumar',              time:'09:15 AM'},
+  {ico:'✅', col:'green', txt:'Payment ₹18,000 received from Priya Suresh',time:'Yesterday'},
+  {ico:'📁', col:'blue',  txt:'New project LDR-2024-0852 created',         time:'Yesterday'},
+  {ico:'⚠️', col:'red',   txt:'INV-007 is overdue — Lakshmi Devi',         time:'2 days ago'},
+  {ico:'🚁', col:'blue',  txt:'Drone survey completed — Karthik Rajan',    time:'3 days ago'},
+];
+
+var revData = [
+  {m:'Jan',v:320000},{m:'Feb',v:440000},{m:'Mar',v:480000},
+  {m:'Apr',v:0},{m:'May',v:0},{m:'Jun',v:0},
+];
+
+var adminPhotos = [
+  {name:'Front Elevation',project:'0847',cat:'exterior',hue:'#1a3a28'},
+  {name:'Drone Top View', project:'0847',cat:'drone',   hue:'#182038'},
+  {name:'Living Room',    project:'0847',cat:'interior',hue:'#281a38'},
+  {name:'Site Boundary',  project:'0847',cat:'scan',    hue:'#1a2a18'},
+  {name:'Priya Site',     project:'0848',cat:'drone',   hue:'#142030'},
+  {name:'Ground Plan',    project:'0848',cat:'exterior',hue:'#1a1a28'},
+  {name:'Interior Scan',  project:'0849',cat:'interior',hue:'#2a1a2e'},
+  {name:'Arjun Plot',     project:'0849',cat:'exterior',hue:'#1e2a18'},
+  {name:'OMR Site View',  project:'0850',cat:'exterior',hue:'#22181a'},
+  {name:'Karthik Drone',  project:'0851',cat:'drone',   hue:'#16203a'},
+];
+
+/* ─── LOGIN ─── */
+function doAdminLogin(){
+  var u = document.getElementById('adminUser').value.trim();
+  var p = document.getElementById('adminPass').value.trim();
+  if(u==='admin' && p==='admin123'){
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('adminPage').classList.remove('hidden');
+    document.getElementById('adminPage').classList.add('flex');
+    initAll();
+    showToast('Welcome back, Admin 👋');
+  } else {
+    showToast('Invalid credentials'); 
+  }
+}
+function doLogout(){
+  document.getElementById('adminPage').classList.add('hidden');
+  document.getElementById('adminPage').classList.remove('flex');
+  document.getElementById('loginPage').classList.remove('hidden');
+}
+document.getElementById('adminUser').addEventListener('keydown',function(e){if(e.key==='Enter') doAdminLogin();});
+document.getElementById('adminPass').addEventListener('keydown',function(e){if(e.key==='Enter') doAdminLogin();});
+
+/* ─── INIT ─── */
+function initAll(){
+  renderDashProjects();
+  renderActivityFeed();
+  renderRevenueChart();
+  renderClients(clients);
+  renderProjects();
+  renderAdminPhotos(adminPhotos);
+  renderDocs();
+  renderInvoices(invoices);
+  renderStaff();
+  renderPhotoFilters();
+}
+
+/* ─── NAV ─── */
+var sectionMap = {
+  dashboard:'Dashboard', clients:'Clients', projects:'Projects',
+  photos:'Site Photos', documents:'Documents', billing:'Billing',
+  staff:'Staff', settings:'Settings'
+};
+function navTo(name, el){
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.add('hidden'); });
+  var sec = document.getElementById('sec-'+name);
+  if(sec){ sec.classList.remove('hidden'); sec.classList.add('animate-fade-up'); }
+  document.getElementById('pageTitle').textContent = sectionMap[name]||name;
+  document.querySelectorAll('.sidebar-link').forEach(function(l){ l.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  // close mobile sidebar
+  if(window.innerWidth < 1024) closeSidebar();
+}
+function toggleSidebar(){
+  var sb = document.getElementById('sidebar');
+  var ov = document.getElementById('sideOverlay');
+  var isOpen = !sb.classList.contains('-translate-x-full');
+  if(isOpen){ sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); }
+  else       { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); }
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sideOverlay').classList.add('hidden');
+}
+
+/* ─── RENDER DASHBOARD ─── */
+function statusBadge(s){
+  var map={
+    'active':    'bg-green-500/15 text-green-400',
+    'in-progress':'bg-blue-500/15 text-blue-400',
+    'completed': 'bg-slate-500/15 text-slate-400',
+    'pending':   'bg-amber-500/15 text-amber-400',
+    'paid':      'bg-green-500/15 text-green-400',
+    'overdue':   'bg-red-500/15 text-red-400',
+    'on-leave':  'bg-amber-500/15 text-amber-400',
+  };
+  return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide '+( map[s]||'bg-slate-500/15 text-slate-400')+'">'+s+'</span>';
+}
+
+function renderDashProjects(){
+  var rows = projects.slice(0,5).map(function(p){
+    return '<tr class="table-row border-b border-white/5 last:border-0">'
+      +'<td class="px-5 py-3.5"><div class="font-semibold text-xs">'+p.id+'</div></td>'
+      +'<td class="px-3 py-3.5 text-slate-300 text-xs">'+p.client+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden md:table-cell">'+p.type+'</td>'
+      +'<td class="px-3 py-3.5">'+statusBadge(p.status)+'</td>'
+      +'<td class="px-3 py-3.5 hidden lg:table-cell">'
+        +'<div class="flex items-center gap-2">'
+          +'<div class="flex-1 h-1.5 bg-brand-card2 rounded-full overflow-hidden" style="width:80px">'
+            +'<div class="h-full bg-gradient-to-r from-brand-green to-brand-green2 rounded-full" style="width:'+p.progress+'%"></div>'
+          +'</div>'
+          +'<span class="text-[11px] text-slate-400">'+p.progress+'%</span>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  }).join('');
+  document.getElementById('dashProjectTable').innerHTML = rows;
+}
+
+function renderActivityFeed(){
+  var colMap = {green:'bg-green-500/15', blue:'bg-blue-500/15', amber:'bg-amber-500/15', red:'bg-red-500/15'};
+  document.getElementById('actFeed').innerHTML = activities.map(function(a){
+    return '<div class="flex gap-3 px-5 py-3.5 hover:bg-white/[.02] transition-colors">'
+      +'<div class="w-7 h-7 rounded-full '+(colMap[a.col]||'bg-slate-500/15')+' flex items-center justify-center text-xs flex-shrink-0 mt-0.5">'+a.ico+'</div>'
+      +'<div class="min-w-0"><div class="text-xs font-medium leading-snug text-slate-300">'+a.txt+'</div>'
+      +'<div class="text-[11px] text-slate-600 mt-0.5">'+a.time+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function renderRevenueChart(){
+  var maxV = Math.max.apply(null, revData.map(function(r){return r.v;}));
+  var chart = ''; var labels = '';
+  revData.forEach(function(r){
+    var pct = maxV ? Math.round(r.v/maxV*100) : 0;
+    var active = r.v > 0;
+    chart += '<div class="flex flex-col items-center gap-1.5 flex-1">'
+      +'<div class="text-[10px] text-slate-500 font-semibold">'+( r.v ? '₹'+Math.round(r.v/1000)+'K' : '' )+'</div>'
+      +'<div class="w-full rounded-t-md transition-all duration-1000 '+(active?'bg-gradient-to-t from-brand-green to-brand-green2':'bg-brand-card2')+'" style="height:'+(pct||4)+'px;min-height:4px"></div>'
+      +'</div>';
+    labels += '<div class="flex-1 text-center text-[10px] text-slate-500 font-semibold">'+r.m+'</div>';
+  });
+  document.getElementById('revenueChart').innerHTML = chart;
+  document.getElementById('revenueLabels').innerHTML = labels;
+}
+
+/* ─── CLIENTS ─── */
+function renderClients(list){
+  document.getElementById('clientTable').innerHTML = list.map(function(c){
+    var initials = c.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2).toUpperCase();
+    return '<tr class="table-row border-b border-white/5 last:border-0">'
+      +'<td class="px-5 py-3.5">'
+        +'<div class="flex items-center gap-3">'
+          +'<div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-green/40 to-blue-500/40 flex items-center justify-center text-xs font-bold flex-shrink-0">'+initials+'</div>'
+          +'<div><div class="font-semibold text-sm">'+c.name+'</div><div class="text-[11px] text-slate-500">'+c.email+'</div></div>'
+        +'</div>'
+      +'</td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden sm:table-cell">+91 '+c.phone+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden md:table-cell font-mono">'+c.project+'</td>'
+      +'<td class="px-3 py-3.5">'+statusBadge(c.status)+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-500 text-xs hidden lg:table-cell">'+c.joined+'</td>'
+      +'<td class="px-5 py-3.5 text-right">'
+        +'<div class="flex items-center justify-end gap-2">'
+          +'<button onclick="viewClient(\''+c.id+'\')" class="text-[11px] text-slate-400 hover:text-white bg-brand-card2 hover:bg-white/10 px-3 h-7 rounded-lg transition-colors">View</button>'
+          +'<button onclick="confirmDelete(\'client\',\''+c.name+'\')" class="text-[11px] text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 px-3 h-7 rounded-lg transition-colors">Delete</button>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  }).join('');
+}
+
+function filterClients(q){
+  var list = clients.filter(function(c){ return c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q); });
+  renderClients(list);
+}
+function filterClientsStatus(s){
+  var list = s==='all' ? clients : clients.filter(function(c){return c.status===s;});
+  renderClients(list);
+}
+
+function viewClient(id){
+  var c = clients.find(function(x){return x.id===id;});
+  if(!c) return;
+  var inv = invoices.filter(function(i){return i.client===c.name;});
+  var invHTML = inv.map(function(i){
+    return '<div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0">'
+      +'<div><div class="text-xs font-semibold">'+i.id+'</div><div class="text-[11px] text-slate-500">'+i.desc+'</div></div>'
+      +'<div class="flex items-center gap-2"><span class="text-xs font-bold">₹'+i.amt.toLocaleString()+'</span>'+statusBadge(i.status)+'</div>'
+      +'</div>';
+  }).join('') || '<p class="text-slate-500 text-xs">No invoices</p>';
+
+  document.getElementById('clientPanelBody').innerHTML =
+    '<div class="flex items-center gap-4 mb-6">'
+      +'<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-green/30 to-blue-500/30 flex items-center justify-center text-2xl font-bold">'+c.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2)+'</div>'
+      +'<div><h3 class="font-display font-bold text-lg">'+c.name+'</h3><div class="text-sm text-slate-400 mt-1">'+statusBadge(c.status)+'</div></div>'
+    +'</div>'
+    +'<div class="space-y-3 mb-6">'
+      +field('Mobile', '+91 '+c.phone)+field('Email', c.email)
+      +field('Project ID', c.project)+field('Project Type', c.type)
+      +field('Location', c.location)+field('Joined', c.joined)
+    +'</div>'
+    +'<h4 class="font-display font-bold text-sm mb-3">Invoices</h4>'
+    +'<div class="bg-brand-card2 rounded-xl p-3">'+invHTML+'</div>'
+    +'<div class="mt-5 flex gap-2">'
+      +'<button onclick="closePanel();openModal(\'editProject\')" class="flex-1 h-9 bg-brand-green hover:bg-green-700 text-white text-xs font-bold rounded-lg transition-colors">Edit Project</button>'
+      +'<button onclick="closePanel();openModal(\'addInvoice\')" class="flex-1 h-9 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors">New Invoice</button>'
+    +'</div>';
+
+  document.getElementById('clientPanel').classList.remove('hidden');
+  document.getElementById('panelOverlay').classList.remove('hidden');
+}
+function field(label, val){
+  return '<div class="flex items-start justify-between gap-3"><span class="text-[11px] text-slate-500 uppercase tracking-wider pt-0.5 flex-shrink-0">'+label+'</span><span class="text-sm font-medium text-right">'+val+'</span></div>';
+}
+function closePanel(){
+  document.getElementById('clientPanel').classList.add('hidden');
+  document.getElementById('panelOverlay').classList.add('hidden');
+}
+
+/* ─── PROJECTS ─── */
+function renderProjects(){
+  document.getElementById('projectCards').innerHTML = projects.map(function(p){
+    var statusColor = {
+      'in-progress':'border-t-blue-500','completed':'border-t-green-500','pending':'border-t-amber-500'
+    }[p.status]||'border-t-slate-500';
+    return '<div class="card-hover bg-brand-card border border-white/8 rounded-2xl overflow-hidden '+statusColor+' border-t-[3px]">'
+      +'<div class="p-5">'
+        +'<div class="flex items-start justify-between mb-3">'
+          +'<div><div class="font-mono text-[11px] text-slate-500 mb-0.5">'+p.id+'</div>'
+          +'<div class="font-display font-bold text-sm">'+p.client+'</div></div>'
+          +statusBadge(p.status)
+        +'</div>'
+        +'<div class="text-xs text-slate-400 mb-1">'+p.type+'</div>'
+        +'<div class="text-xs text-slate-500 mb-4">📍 '+p.location+'</div>'
+        +'<div class="mb-1 flex justify-between text-[11px] text-slate-500"><span>Progress</span><span class="text-brand-green2 font-semibold">'+p.progress+'%</span></div>'
+        +'<div class="h-1.5 bg-brand-card2 rounded-full overflow-hidden">'
+          +'<div class="h-full bg-gradient-to-r from-brand-green to-brand-green2 rounded-full transition-all" style="width:'+p.progress+'%"></div>'
+        +'</div>'
+        +'<div class="flex items-center justify-between mt-4 pt-4 border-t border-white/5">'
+          +'<div class="text-[11px] text-slate-500">Assigned: <span class="text-slate-300 font-semibold">'+p.assigned+'</span></div>'
+          +'<button onclick="openEditProject(\''+p.id+'\')" class="text-[11px] text-slate-400 hover:text-white bg-brand-card2 hover:bg-white/10 px-3 h-6 rounded-lg transition-colors">Edit</button>'
+        +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+/* ─── PHOTOS (admin) ─── */
+var catIco2 = {exterior:'🏗️', drone:'🚁', interior:'🛋️', scan:'🔵'};
+var catHl   = {exterior:'rgba(220,120,40,.8)', drone:'rgba(59,130,246,.8)', interior:'rgba(160,80,210,.8)', scan:'rgba(34,197,94,.8)'};
+
+function mkCanvas(name, cat, hue, W, H){
+  var c = document.createElement('canvas'); c.width=W; c.height=H;
+  var ctx = c.getContext('2d');
+  var g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,hue); g.addColorStop(1,'#08101e');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.04)'; ctx.lineWidth=1;
+  for(var x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(var y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.beginPath(); ctx.arc(W*.72,H*.38,H*.26,0,Math.PI*2);
+  ctx.fillStyle=catHl[cat]||'rgba(34,197,94,.6)'; ctx.fill();
+  ctx.font=Math.round(H*.24)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(catIco2[cat]||'📸',W*.72,H*.38);
+  ctx.fillStyle='rgba(255,255,255,.8)'; ctx.font='bold '+Math.round(H*.1)+'px DM Sans,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(name,W*.36,H*.65);
+  return c;
+}
+
+function renderAdminPhotos(list){
+  var grid = document.getElementById('adminPhotoGrid');
+  grid.innerHTML='';
+  list.forEach(function(p){
+    var wrap = document.createElement('div');
+    wrap.className='relative group rounded-xl overflow-hidden border border-white/8 cursor-pointer';
+    var cv = mkCanvas(p.name, p.cat, p.hue, 280,210);
+    cv.style.cssText='width:100%;aspect-ratio:4/3;display:block;';
+    wrap.appendChild(cv);
+    wrap.innerHTML += '<div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all flex items-end p-2">'
+      +'<div class="opacity-0 group-hover:opacity-100 transition-all w-full">'
+        +'<div class="text-xs font-bold truncate">'+p.name+'</div>'
+        +'<div class="text-[10px] text-slate-400 mt-0.5">Project #'+p.project+'</div>'
+        +'<div class="flex gap-1 mt-2">'
+          +'<button onclick="showToast(\'Downloading…\')" class="flex-1 bg-brand-green text-white text-[10px] font-bold h-6 rounded-lg">⬇</button>'
+          +'<button onclick="showToast(\'Photo deleted\')" class="flex-1 bg-red-500/70 text-white text-[10px] font-bold h-6 rounded-lg">🗑</button>'
+        +'</div>'
+      +'</div>'
+    +'</div>';
+    grid.appendChild(wrap);
+  });
+}
+
+function renderPhotoFilters(){
+  var ids = [...new Set(adminPhotos.map(function(p){return p.project;}))];
+  var f = '<button class="px-3 h-7 rounded-full bg-brand-green text-white text-xs font-bold mr-1" onclick="renderAdminPhotos(adminPhotos)">All</button>';
+  ids.forEach(function(id){
+    f += '<button class="px-3 h-7 rounded-full border border-white/8 text-slate-400 text-xs font-semibold hover:border-white/20 mr-1 transition-colors" onclick="renderAdminPhotos(adminPhotos.filter(function(p){return p.project===\''+id+'\';}))">LDR-'+id+'</button>';
+  });
+  document.getElementById('photoProjectFilter').innerHTML = f;
+}
+
+/* ─── DOCUMENTS ─── */
+var docTypeIco = {PDF:'📕', DWG:'📐', ZIP:'🗜️', JPG:'🖼️', MP4:'🎬', SHP:'🗺️'};
+function renderDocs(){
+  document.getElementById('docTable').innerHTML = admDocs.map(function(d){
+    return '<tr class="table-row border-b border-white/5 last:border-0">'
+      +'<td class="px-5 py-3.5">'
+        +'<div class="flex items-center gap-2.5">'
+          +'<span class="text-lg">'+( docTypeIco[d.type]||'📄' )+'</span>'
+          +'<span class="text-sm font-medium">'+d.name+'</span>'
+        +'</div>'
+      +'</td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden sm:table-cell font-mono">'+d.project+'</td>'
+      +'<td class="px-3 py-3.5 hidden md:table-cell"><span class="bg-brand-card2 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded">'+d.type+'</span></td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden md:table-cell">'+d.size+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-500 text-xs hidden lg:table-cell">'+d.date+'</td>'
+      +'<td class="px-5 py-3.5 text-right">'
+        +'<div class="flex items-center justify-end gap-2">'
+          +'<button onclick="showToast(\'Downloading: '+d.name+'\')" class="text-[11px] text-slate-400 hover:text-white bg-brand-card2 px-3 h-7 rounded-lg hover:bg-white/10 transition-colors">⬇ Download</button>'
+          +'<button onclick="showToast(\'File deleted\')" class="text-[11px] text-red-400 bg-red-500/10 hover:bg-red-500/20 px-3 h-7 rounded-lg transition-colors">🗑</button>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  }).join('');
+}
+
+/* ─── BILLING ─── */
+function renderInvoices(list){
+  document.getElementById('invoiceTable').innerHTML = list.map(function(i){
+    return '<tr class="table-row border-b border-white/5 last:border-0">'
+      +'<td class="px-5 py-3.5"><span class="font-mono text-xs font-bold">'+i.id+'</span></td>'
+      +'<td class="px-3 py-3.5 text-slate-300 text-xs">'+i.client+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-400 text-xs hidden md:table-cell">'+i.desc+'</td>'
+      +'<td class="px-3 py-3.5"><span class="font-display font-bold text-sm">₹'+i.amt.toLocaleString()+'</span></td>'
+      +'<td class="px-3 py-3.5">'+statusBadge(i.status)+'</td>'
+      +'<td class="px-3 py-3.5 text-slate-500 text-xs hidden lg:table-cell">'+i.due+'</td>'
+      +'<td class="px-5 py-3.5 text-right">'
+        +'<div class="flex items-center justify-end gap-2">'
+        +(i.status!=='paid' ? '<button onclick="markPaid(this,\''+i.id+'\')" class="text-[11px] text-green-400 bg-green-500/10 hover:bg-green-500/20 px-3 h-7 rounded-lg transition-colors">Mark Paid</button>' : '')
+        +'<button onclick="showToast(\'Invoice deleted\')" class="text-[11px] text-red-400 bg-red-500/10 hover:bg-red-500/20 px-3 h-7 rounded-lg transition-colors">🗑</button>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  }).join('');
+}
+function markPaid(btn, id){
+  var inv = invoices.find(function(i){return i.id===id;});
+  if(inv) inv.status='paid';
+  renderInvoices(invoices);
+  showToast(id+' marked as paid ✓');
+}
+
+/* ─── STAFF ─── */
+function renderStaff(){
+  document.getElementById('staffGrid').innerHTML = staff.map(function(s){
+    var initials = s.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2).toUpperCase();
+    return '<div class="card-hover bg-brand-card border border-white/8 rounded-2xl p-5 text-center">'
+      +'<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-green/30 to-blue-500/30 flex items-center justify-center text-xl font-bold mx-auto mb-3">'+initials+'</div>'
+      +'<div class="font-display font-bold text-sm">'+s.name+'</div>'
+      +'<div class="text-xs text-slate-400 mt-1">'+s.role+'</div>'
+      +'<div class="mt-2">'+statusBadge(s.status==='active'?'active':'on-leave')+'</div>'
+      +'<div class="text-[11px] text-slate-500 mt-2">'+s.dept+' Dept</div>'
+      +'<div class="text-[11px] text-slate-500 mt-1">+91 '+s.phone+'</div>'
+      +'<div class="flex gap-2 mt-4">'
+        +'<button onclick="showToast(\'Edit form opening…\')" class="flex-1 h-7 bg-brand-card2 hover:bg-white/10 text-xs font-semibold rounded-lg transition-colors">Edit</button>'
+        +'<button onclick="showToast(\'Staff removed\')" class="flex-1 h-7 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold rounded-lg transition-colors">Remove</button>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+/* ─── MODALS ─── */
+var modalForms = {
+  addClient: {
+    title: 'Add New Client',
+    html: function(){
+      return formField('Client Name','text','Full name')
+        +formField('Mobile Number','tel','10-digit number')
+        +formField('Email','email','client@email.com')
+        +formField('Location','text','City, Chennai')
+        +formSelect('Project Type',['360° Scan + BIM','Drone Survey 2D','Drone Survey 3D','Virtual Tour','3D As-Built Drawing','GIS Mapping'])
+        +'<button onclick="submitForm(\'addClient\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl mt-2 transition-colors">Add Client</button>';
+    }
+  },
+  addProject: {
+    title: 'New Project',
+    html: function(){
+      return formSelect('Assign Client', clients.map(function(c){return c.name;}))
+        +formSelect('Project Type',['360° Scan + BIM','Drone Survey 2D','Drone Survey 3D','Virtual Tour','3D As-Built Drawing','GIS Mapping'])
+        +formField('Location','text','Site address')
+        +formField('Start Date','date','')
+        +formField('Estimated Delivery','date','')
+        +formSelect('Assign To', staff.map(function(s){return s.name;}))
+        +'<button onclick="submitForm(\'addProject\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl mt-2 transition-colors">Create Project</button>';
+    }
+  },
+  editProject: {
+    title: 'Edit Project',
+    html: function(){
+      return formField('Project ID','text','LDR-2024-XXXX')
+        +formSelect('Status',['pending','in-progress','completed'])
+        +formField('Progress (%)','number','0–100')
+        +formSelect('Assigned To', staff.map(function(s){return s.name;}))
+        +'<button onclick="submitForm(\'editProject\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl mt-2 transition-colors">Save Changes</button>';
+    }
+  },
+  uploadPhoto: {
+    title: 'Upload Site Photos',
+    html: function(){
+      return formSelect('Project', projects.map(function(p){return p.id+' — '+p.client;}))
+        +formSelect('Category',['exterior','interior','drone','scan'])
+        +'<div class="border-2 border-dashed border-white/10 rounded-xl p-8 text-center mb-4 hover:border-brand-green/40 transition-colors cursor-pointer">'
+          +'<div class="text-3xl mb-2">📸</div>'
+          +'<div class="text-sm text-slate-400">Click to select photos or drag & drop</div>'
+          +'<div class="text-xs text-slate-600 mt-1">Supports JPG, PNG, TIFF</div>'
+        +'</div>'
+        +'<button onclick="submitForm(\'uploadPhoto\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl transition-colors">Upload Photos</button>';
+    }
+  },
+  uploadDoc: {
+    title: 'Upload Document',
+    html: function(){
+      return formSelect('Project', projects.map(function(p){return p.id+' — '+p.client;}))
+        +formSelect('Document Type',['Survey Report','As-Built Drawing','Point Cloud Data','Virtual Tour','BIM Model','GIS Export','Invoice Copy','Other'])
+        +'<div class="border-2 border-dashed border-white/10 rounded-xl p-8 text-center mb-4 hover:border-brand-green/40 transition-colors cursor-pointer">'
+          +'<div class="text-3xl mb-2">📄</div>'
+          +'<div class="text-sm text-slate-400">Select file or drag & drop</div>'
+          +'<div class="text-xs text-slate-600 mt-1">PDF, DWG, ZIP, JPG, MP4 accepted</div>'
+        +'</div>'
+        +'<button onclick="submitForm(\'uploadDoc\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl transition-colors">Upload Document</button>';
+    }
+  },
+  addInvoice: {
+    title: 'New Invoice',
+    html: function(){
+      return formSelect('Client', clients.map(function(c){return c.name;}))
+        +formField('Description','text','e.g. Site Scanning & Mobilisation')
+        +formField('Amount (₹)','number','Enter amount')
+        +formField('Due Date','date','')
+        +formSelect('Status',['pending','paid','overdue'])
+        +'<button onclick="submitForm(\'addInvoice\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl mt-2 transition-colors">Create Invoice</button>';
+    }
+  },
+  addStaff: {
+    title: 'Add Staff Member',
+    html: function(){
+      return formField('Full Name','text','Name')
+        +formField('Role','text','e.g. Survey Technician')
+        +formSelect('Department',['Management','Field','Processing','GIS'])
+        +formField('Mobile','tel','10-digit number')
+        +formSelect('Status',['active','on-leave'])
+        +'<button onclick="submitForm(\'addStaff\')" class="w-full h-11 bg-brand-green hover:bg-green-700 text-white text-sm font-bold rounded-xl mt-2 transition-colors">Add Staff</button>';
+    }
+  },
+  confirmDelete: {
+    title: 'Confirm Delete',
+    html: function(extra){
+      return '<div class="text-center py-2">'
+        +'<div class="text-5xl mb-4">⚠️</div>'
+        +'<p class="text-slate-300 text-sm mb-2">Are you sure you want to delete</p>'
+        +'<p class="font-bold text-white mb-6">'+extra+'?</p>'
+        +'<div class="flex gap-3">'
+          +'<button onclick="closeModal()" class="flex-1 h-10 border border-white/10 text-slate-400 text-sm font-bold rounded-xl hover:border-white/20 transition-colors">Cancel</button>'
+          +'<button onclick="closeModal();showToast(\'Deleted ✓\')" class="flex-1 h-10 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition-colors">Delete</button>'
+        +'</div>'
+      +'</div>';
+    }
+  }
+};
+
+function formField(label, type, placeholder){
+  return '<div class="mb-3">'
+    +'<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">'+label+'</label>'
+    +'<input type="'+type+'" placeholder="'+placeholder+'" class="input-field">'
+    +'</div>';
+}
+function formSelect(label, options){
+  return '<div class="mb-3">'
+    +'<label class="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">'+label+'</label>'
+    +'<select class="input-field"><option value="">Select...</option>'+options.map(function(o){return '<option>'+o+'</option>';}).join('')+'</select>'
+    +'</div>';
+}
+
+function openModal(type, extra){
+  var def = modalForms[type];
+  if(!def) return;
+  document.getElementById('modalTitle').textContent = def.title;
+  document.getElementById('modalBody').innerHTML = def.html(extra);
+  document.getElementById('modalBg').classList.remove('hidden');
+}
+function closeModal(e){
+  if(e && e.target !== document.getElementById('modalBg')) return;
+  document.getElementById('modalBg').classList.add('hidden');
+}
+function submitForm(type){
+  var msgs = {
+    addClient: 'Client added successfully ✓',
+    addProject:'Project created successfully ✓',
+    editProject:'Project updated ✓',
+    uploadPhoto:'Photos uploaded ✓',
+    uploadDoc: 'Document uploaded ✓',
+    addInvoice:'Invoice created ✓',
+    addStaff:  'Staff member added ✓',
+  };
+  document.getElementById('modalBg').classList.add('hidden');
+  showToast(msgs[type]||'Saved ✓');
+}
+function confirmDelete(type, name){
+  openModal('confirmDelete', name);
+}
+function openEditProject(id){
+  openModal('editProject');
+}
+
+/* ─── TOAST ─── */
+var toastT = null;
+function showToast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('translate-y-16');
+  el.classList.add('translate-y-0');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){
+    el.classList.add('translate-y-16');
+    el.classList.remove('translate-y-0');
+  }, 2600);
+}
+
+/* ─── KEYBOARD ─── */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    closeModal();
+    closePanel();
+    closeSidebar();
+  }
+});
+</script>
+</body>
+</html>
